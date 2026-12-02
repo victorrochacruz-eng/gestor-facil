@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestor Fácil | Gestão para pequenos negócios</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-icon">GF</span><div><strong>Gestor Fácil</strong><small>Gestão simples para seu negócio</small></div></div>
+  <div class="top-actions"><span id="today"></span><button class="primary" onclick="openProductModal()">+ Novo produto</button></div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <p class="menu-label">MENU PRINCIPAL</p>
+    <button class="nav active" data-page="dashboard">▦ <span>Visão geral</span></button>
+    <button class="nav" data-page="products">▣ <span>Produtos e estoque</span></button>
+    <button class="nav" data-page="sales">＄ <span>Vendas</span></button>
+    <button class="nav" data-page="reports">▤ <span>Relatórios</span></button>
+    <div class="side-note"><strong>Organize seu negócio</strong><p>Controle produtos, estoque e vendas em um só lugar.</p></div>
+  </aside>
+  <main class="content">
+    <section class="page active" id="dashboard">
+      <div class="page-heading"><div><p class="eyebrow">PAINEL DE CONTROLE</p><h1>Visão geral</h1><p class="muted">Acompanhe os principais números do seu negócio.</p></div></div>
+      <div class="stats">
+        <article class="stat"><span class="stat-label">Produtos cadastrados</span><strong id="statProducts">0</strong><small>Itens no catálogo</small></article>
+        <article class="stat"><span class="stat-label">Unidades em estoque</span><strong id="statStock">0</strong><small>Quantidade disponível</small></article>
+        <article class="stat"><span class="stat-label">Vendas registradas</span><strong id="statSales">0</strong><small>Vendas realizadas</small></article>
+        <article class="stat highlight"><span class="stat-label">Faturamento total</span><strong id="statRevenue">R$ 0,00</strong><small>Valor das vendas</small></article>
+      </div>
+      <div class="two-col">
+        <article class="panel"><div class="panel-head"><div><h2>Vendas recentes</h2><p class="muted">Últimas movimentações registradas</p></div><button class="text-btn" onclick="showPage('sales')">Ver todas</button></div><div id="recentSales"></div></article>
+        <article class="panel"><div class="panel-head"><div><h2>Estoque baixo</h2><p class="muted">Produtos com 5 unidades ou menos</p></div></div><div id="lowStock"></div></article>
+      </div>
+    </section>
+    <section class="page" id="products">
+      <div class="page-heading"><div><p class="eyebrow">CATÁLOGO</p><h1>Produtos e estoque</h1><p class="muted">Cadastre e acompanhe seus produtos.</p></div><button class="primary" onclick="openProductModal()">+ Novo produto</button></div>
+      <div class="panel"><div class="toolbar"><input id="productSearch" placeholder="Buscar produto..." oninput="renderProducts()"><span id="productCount" class="muted"></span></div><div class="table-wrap"><table><thead><tr><th>Produto</th><th>Categoria</th><th>Preço</th><th>Estoque</th><th>Status</th><th>Ações</th></tr></thead><tbody id="productRows"></tbody></table></div></div>
+    </section>
+    <section class="page" id="sales">
+      <div class="page-heading"><div><p class="eyebrow">MOVIMENTAÇÕES</p><h1>Vendas</h1><p class="muted">Registre vendas e atualize o estoque automaticamente.</p></div><button class="primary" onclick="openSaleModal()">+ Registrar venda</button></div>
+      <div class="panel"><div class="table-wrap"><table><thead><tr><th>Data</th><th>Produto</th><th>Quantidade</th><th>Valor unitário</th><th>Total</th></tr></thead><tbody id="salesRows"></tbody></table></div></div>
+    </section>
+    <section class="page" id="reports">
+      <div class="page-heading"><div><p class="eyebrow">ACOMPANHAMENTO</p><h1>Relatórios</h1><p class="muted">Resumo dos resultados registrados no sistema.</p></div><button class="secondary" onclick="exportCSV()">↓ Exportar produtos CSV</button></div>
+      <div class="stats">
+        <article class="stat"><span class="stat-label">Faturamento</span><strong id="reportRevenue">R$ 0,00</strong></article>
+        <article class="stat"><span class="stat-label">Quantidade vendida</span><strong id="reportUnits">0</strong></article>
+        <article class="stat"><span class="stat-label">Valor em estoque</span><strong id="reportStockValue">R$ 0,00</strong></article>
+      </div>
+      <article class="panel"><h2>Resumo por produto</h2><div class="table-wrap"><table><thead><tr><th>Produto</th><th>Estoque atual</th><th>Unidades vendidas</th><th>Valor em estoque</th></tr></thead><tbody id="reportRows"></tbody></table></div></article>
+    </section>
+  </main>
+</div>
+<div class="modal-backdrop" id="productModal"><form class="modal" onsubmit="saveProduct(event)"><div class="modal-head"><h2 id="productModalTitle">Novo produto</h2><button type="button" class="close" onclick="closeModals()">×</button></div><input type="hidden" id="editId"><label>Nome do produto<input id="pName" required maxlength="70" placeholder="Ex.: Café em pó"></label><label>Categoria<input id="pCategory" required maxlength="40" placeholder="Ex.: Alimentos"></label><div class="form-grid"><label>Preço de venda (R$)<input id="pPrice" type="number" min="0.01" step="0.01" required></label><label>Quantidade em estoque<input id="pStock" type="number" min="0" step="1" required></label></div><div class="modal-actions"><button type="button" class="secondary" onclick="closeModals()">Cancelar</button><button class="primary">Salvar produto</button></div></form></div>
+<div class="modal-backdrop" id="saleModal"><form class="modal" onsubmit="saveSale(event)"><div class="modal-head"><h2>Registrar venda</h2><button type="button" class="close" onclick="closeModals()">×</button></div><label>Produto<select id="sProduct" required></select></label><div class="form-grid"><label>Quantidade<input id="sQuantity" type="number" min="1" step="1" value="1" required></label><label>Valor unitário (R$)<input id="sPrice" type="number" min="0.01" step="0.01" required></label></div><p class="muted" id="saleAvailable"></p><div class="modal-actions"><button type="button" class="secondary" onclick="closeModals()">Cancelar</button><button class="primary">Confirmar venda</button></div></form></div>
+<div id="toast" class="toast"></div>
+<script src="script.js"></script>
+</body></html>
